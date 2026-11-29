@@ -1,0 +1,10 @@
+vol,etape,start_ms,end_ms,attente_ms,risque,prio
+TU701,recherche porte,1.059,2.060,1.013,0.8666,2
+TU701,calcul chemin,2.060,3.060,2.013,0.8666,2
+TU701,notification,3.061,3.561,3.014,0.8666,2
+TU703,recherche porte,3.561,4.561,3.516,0.6344,1
+TU703,calcul chemin,4.562,5.562,4.516,0.6344,1
+TU703,notification,5.562,6.062,5.516,0.6344,1
+TU702,recherche porte,6.063,7.063,6.021,0.2148,0
+TU702,calcul chemin,7.063,8.063,7.019,0.2148,0
+TU702,notification,8.063,8.563,8.019,0.2148,0
