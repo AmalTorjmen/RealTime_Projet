@@ -1,0 +1,10 @@
+# seuls src/ et model/ sont copies dans l'image : inutile d'envoyer les resultats au demon Docker
+build/
+results/
+results_nort/
+figs/
+docker/
+docker_results/
+results_nort/
+scripts/
+*.md

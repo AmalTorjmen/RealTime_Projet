@@ -1,0 +1,39 @@
+python3 scripts/plot_milestone7.py --csv results --out figs
+
+=== Latence de communication par saut (t_recv - t_send) et attente en file (t_pop - t_recv) ===
+     N | messages | comm moy | comm p95 | comm max | file moy | file p95 | file max   (µs)
+     1 |       15 |     40.8 |     79.9 |     81.8 |     28.5 |     41.0 |     45.0
+    10 |      240 |     33.3 |     99.4 |    171.1 |    284.0 |   1229.3 |   1503.8
+    50 |     1240 |     25.5 |     74.3 |    358.4 |   1668.2 |   6973.4 |   9609.2
+   100 |     2490 |     35.9 |    103.4 |   1386.2 |   3234.8 |  13711.9 |  22445.4
+   200 |     4990 |     32.5 |     85.8 |    262.2 |   5949.3 |  26135.9 |  34640.6
+   500 |    12490 |     31.6 |     85.0 |    267.4 |  14636.6 |  67953.2 |  86244.5
+  1000 |    24990 |     26.3 |     61.8 |   1810.6 |  30928.8 | 122931.3 | 156064.5
+
+  Par lien (toutes rafales) :
+    A→B FLIGHT_EVENT       n= 9305  moy    39.1 µs  p95   110.2 µs
+    A→C GATE_ASSIGNED      n= 3085  moy    27.6 µs  p95    45.0 µs
+    B→C RISK               n= 9305  moy    31.2 µs  p95    85.9 µs
+    C→A DECISION           n= 9305  moy    23.3 µs  p95    52.3 µs
+    C→A GATE_REQ           n= 3085  moy    24.3 µs  p95    38.5 µs
+    C→D PAX_REQ            n= 6185  moy    24.2 µs  p95    45.2 µs
+    D→C PAX_DONE           n= 6185  moy    25.9 µs  p95    50.2 µs
+
+=== Natif contre Docker (aller-retour : mediane / p99 en µs ; saut : moyenne en µs ; bout en bout : moyenne en ms) ===
+  natif, SCHED_FIFO (results/)
+    RTT  A<->B   40.5 /   70.4   A<->C   40.1 /   71.7   A<->D   40.5 /   63.5
+    N              1       10       50      100      200      500     1000
+    saut        40.8     33.3     25.5     35.9     32.5     31.6     26.3
+    e2e         0.29     1.77     8.29    15.54    28.20    68.25   140.83
+  natif, sans SCHED_FIFO
+    RTT  A<->B   36.4 /   78.8   A<->C   35.7 /   67.4   A<->D   42.1 /   74.2
+    N              1       10       50      100      200      500     1000
+    saut        69.4    109.1    271.9    515.1    252.3    307.6    383.6
+    e2e         0.40     2.18     8.95    15.50    26.83    59.17   116.75
+  Docker (bridge)
+    RTT  A<->B   28.2 /   57.2   A<->C   32.8 /   72.2   A<->D   12.2 /   25.7
+    N              1       10       50      100      200      500     1000
+    saut        63.1    296.8    619.7    475.6    528.0    896.6    474.6
+    e2e         0.37     2.47     9.18    13.99    25.82    60.19   116.07
+
+Figures écrites dans figs/

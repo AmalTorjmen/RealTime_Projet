@@ -1,0 +1,78 @@
+rm -f results/demo_*.csv
+cd results &&  ../build/milestone7 demo --model ../model/model_lr.txt
+=== AI SMART AIRPORT - Milestone 7 : distribution et communication entre noeuds ===
+4 processus relies par TCP (127.0.0.1, ports 7700-7703) | message : 168 octets | coeurs : 2
+Maillage complet : 4 noeuds, 12 connexions TCP, barriere READY franchie.
+
+=== Scenario : TU701 retard 20 min, G12 indisponible, TU702 et TU703 arrivent en meme temps ===
+Etat initial (A) : TU701->G12, TU702->G20, TU703->G22 ; portes libres : G15, G18 (semaphore = 2)
+
+[A | evt+  0.002 ms] G12 indisponible (GateManager) : TU701 perd sa porte -> GATE_DOWN vers C
+[A | evt+  0.001 ms] evenement TU702 (retard 20 min, 35 correspondances) -> FLIGHT_EVENT vers B
+[A | evt+  0.004 ms] evenement TU703 (retard 20 min, 35 correspondances) -> FLIGHT_EVENT vers B
+[A | evt+  0.001 ms] evenement TU701 (retard 20 min, 35 correspondances) -> FLIGHT_EVENT vers B
+[B | evt+  0.072 ms] recu FLIGHT_EVENT TU702 (comm 13 us) -> IA : risque 21.5 % (inference 35.30 us) -> RISK vers C
+[B | evt+  0.068 ms] recu FLIGHT_EVENT TU703 (comm 33 us) -> IA : risque 63.4 % (inference 0.23 us) -> RISK vers C
+[B | evt+  0.047 ms] recu FLIGHT_EVENT TU701 (comm 15 us) -> IA : risque 86.7 % (inference 0.20 us) -> RISK vers C
+[C | evt+  0.136 ms] recu GATE_DOWN G12 (comm 28 us) : vue locale des portes mise a jour
+[C | evt+  0.168 ms] recu RISK TU701 = 86.7 % (comm 9 us, attente file 10 us) -> priorite 2 CRITIQUE : GATE_REQ -> A + PAX_REQ -> D
+[C | evt+  0.372 ms] recu RISK TU703 = 63.4 % (comm 13 us, attente file 187 us) -> priorite 1 : PAX_REQ -> D
+[A | evt+  0.445 ms] recu GATE_REQ TU701 (comm 19 us) -> GateManager : G15 reservee
+[C | evt+  0.505 ms] recu RISK TU702 = 21.5 % (comm 29 us, attente file 300 us) -> priorite 0 : simple notification
+[C | evt+  0.524 ms] DECISION TU702 : porte G20, priorite 0 -> A
+[A | evt+  0.548 ms] recu DECISION TU702 : porte G20 (comm 5 us) -> evenement -> decision = 0.530 ms
+[C | evt+  0.584 ms] recu GATE_ASSIGNED TU701 -> G15 (comm 16 us)
+[D | evt+  0.889 ms] recu PAX_REQ TU701 (comm 29 us) : groupe de 35 passagers, transfert 11.6 min, accompagnement PRIORITAIRE -> PAX_DONE
+[C | evt+  0.952 ms] recu PAX_DONE TU701 : transfert estime 11.6 min (comm 22 us)
+[C | evt+  0.961 ms] DECISION TU701 : porte G15, priorite 2 -> A
+[A | evt+  1.032 ms] recu DECISION TU701 : porte G15 (comm 30 us) -> evenement -> decision = 0.991 ms
+[D | evt+  1.235 ms] recu PAX_REQ TU703 (comm 6 us) : groupe de 35 passagers, transfert 11.6 min, accompagnement standard -> PAX_DONE
+[C | evt+  1.277 ms] recu PAX_DONE TU703 : transfert estime 11.6 min (comm 18 us)
+[C | evt+  1.287 ms] DECISION TU703 : porte G22, priorite 1 -> A
+[A | evt+  1.351 ms] recu DECISION TU703 : porte G22 (comm 41 us) -> evenement -> decision = 1.328 ms
+
+  vol    risque  prio  porte finale  evenement -> decision (mesure par A)
+  TU701   86.7 %   2    G15              0.991 ms
+  TU703   63.4 %   1    G22              1.328 ms
+  TU702   21.5 %   0    G20              0.530 ms
+
+  Coherence : 3/3 decisions | vue de C comparee a A : 3 vols, 0 divergence(s) | semaphore = 1, portes libres = 1 | double attribution : 0  =>  COHERENT
+
+=== Temps de communication : 1000 PING/PONG sequentiels par noeud (message de 168 octets) ===
+  noeud | RTT moyen | RTT p50 | RTT p99 | RTT max  (us) | aller simple estime = RTT/2
+  B-IA        |      40.8 |    40.5 |    70.4 |    126.2      | 20.4 us
+  C-ordo      |      40.3 |    40.1 |    71.7 |    119.7      | 20.2 us
+  D-passagers |      40.1 |    40.5 |    63.5 |    114.9      | 20.0 us
+[B] arret : 4 messages recus, erreurs de sequence = 0 | 3 inferences, moy 11.91 us, max 35.30 us
+[A] arret : 13 messages recus, erreurs de sequence = 0
+[C] arret : 9 messages recus, erreurs de sequence = 0 | 3 decisions, 1 alerte(s) de porte (1 porte(s) en panne dans sa vue)
+[D] arret : 3 messages recus, erreurs de sequence = 0 | 2 groupes traites, 70 passagers
+
+Ordonnancement SCHED_FIFO (noeud A) : actif | processus fils termines correctement : 3/3
+rm -f results/load_*.csv
+cd results &&  ../build/milestone7 load --model ../model/model_lr.txt
+=== AI SMART AIRPORT - Milestone 7 : distribution et communication entre noeuds ===
+4 processus relies par TCP (127.0.0.1, ports 7700-7703) | message : 168 octets | coeurs : 2
+Maillage complet : 4 noeuds, 12 connexions TCP, barriere READY franchie.
+
+=== Etude de charge : rafales de N vols emis en meme temps par A, 5 rafales par point ===
+Messages par vol : 3 (faible), 5 (a surveiller), 7 (critique). Temps en ms, mesures par A (evenement -> DECISION).
+Deadline evenement -> decision : 100 ms (T4, milestones 3 et 6). C et D servent les messages par risque IA + vieillissement.
+Fichiers : load_summary.csv, load_e2e.csv, load_msgs_[ABCD].csv
+
+     N | messages | duree ms | debit msg/s | E2E moy |  max   | moyenne crit / surv / faible | deadlines manquees crit/surv/faible | portes ok/dem. | coherence
+-------+----------+----------+-------------+---------+--------+------------------------------+-------------------------------------+----------------+----------
+     1 |        3 |     0.29 |       10430 |   0.288 |   0.33 |     0.00 /    0.00 /    0.29 |        0/0 /        0/0 /        0/5 |     0 / 0      | OK
+    10 |       48 |     2.89 |       16631 |   1.773 |   2.95 |     1.50 /    2.44 /    1.48 |       0/15 /       0/15 /       0/20 |    15 / 15     | OK
+    50 |      248 |    14.58 |       17007 |   8.291 |  16.02 |     6.20 /   11.58 /    6.97 |       0/80 /       0/85 /       0/85 |    80 / 80     | OK
+   100 |      498 |    27.64 |       18019 |  15.535 |  31.43 |    11.33 /   21.79 /   13.55 |      0/165 /      0/165 /      0/170 |   100 / 165    | OK
+   200 |      998 |    49.83 |       20029 |  28.199 |  48.82 |    17.73 /   38.02 /   28.69 |      0/330 /      0/335 /      0/335 |   100 / 330    | OK
+   500 |     2498 |   118.75 |       21036 |  68.251 | 114.22 |    40.84 /   88.82 /   74.93 |      0/830 /    235/835 /      0/835 |   103 / 830    | OK
+  1000 |     4998 |   234.91 |       21276 | 140.826 | 230.00 |   119.92 /  184.93 /  117.70 |   911/1665 /  1665/1665 /  1228/1670 |   103 / 1665   | OK
+(20 portes : en rafale, seuls les premiers vols critiques obtiennent une porte, les autres recoivent "aucune" sans attendre.)
+[B] arret : 9306 messages recus, erreurs de sequence = 0 | 9305 inferences, moy 0.13 us, max 134.04 us
+[A] arret : 12395 messages recus, erreurs de sequence = 0
+[D] arret : 6186 messages recus, erreurs de sequence = 0 | 6185 groupes traites, 216475 passagers
+[C] arret : 18576 messages recus, erreurs de sequence = 0 | 9305 decisions, 0 alerte(s) de porte (0 porte(s) en panne dans sa vue)
+
+Ordonnancement SCHED_FIFO (noeud A) : actif | processus fils termines correctement : 3/3

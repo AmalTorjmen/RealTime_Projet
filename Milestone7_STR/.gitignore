@@ -1,0 +1,6 @@
+# binaires et fichiers generes
+build/
+milestone7
+*.o
+__pycache__/
+*.pyc

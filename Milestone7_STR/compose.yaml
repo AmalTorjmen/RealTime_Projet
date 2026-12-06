@@ -1,0 +1,69 @@
+# Milestone 7 - partie 2 : 4 noeuds dans 4 conteneurs Docker (reseau bridge m7net), meme code que la partie 1.
+# Scenario et prefixe des CSV se choisissent par variables (valeurs par defaut : demo, docker_demo) :
+#   sudo docker compose build
+#   sudo docker compose up                                                      -> scenario de l'enonce + 1000 PING/PONG
+#   sudo env SCENARIO=load TAG=docker_load docker compose up --force-recreate    -> etude de charge N = 1 ... 1000
+# Les CSV sont ecrits dans docker/results/A, B, C, D. Chaque noeud indique dans son bilan si SCHED_FIFO est actif.
+
+x-node: &node
+  build: .
+  image: milestone7_str:latest
+  working_dir: /results
+  init: true
+  # SCHED_FIFO comme en partie 1 (priorites fixes des threads) : il faut le droit CAP_SYS_NICE dans le conteneur.
+  # Sans lui, le programme continue en ordonnancement normal et l'indique ("SCHED_FIFO inactif").
+  # (pas de "ulimits: rtprio" : inutile pour un processus root, et refuse au demarrage sur certains hotes)
+  cap_add:
+    - SYS_NICE
+
+x-cmd: &cmd ["--hosts", "m7-a,m7-b,m7-c,m7-d", "--scenario", "${SCENARIO:-demo}",
+             "--model", "/app/model/model_lr.txt", "--tag", "${TAG:-docker_demo}"]
+
+services:
+  a:
+    <<: *node
+    hostname: m7-a
+    networks:
+      m7net:
+        aliases: [m7-a]      # nom resolu par les autres conteneurs (le simple "hostname" ne l'est pas toujours)
+    entrypoint: ["/app/milestone7", "node", "A"]
+    command: *cmd
+    volumes:
+      - ./docker/results/A:/results
+
+  b:
+    <<: *node
+    hostname: m7-b
+    networks:
+      m7net:
+        aliases: [m7-b]
+    entrypoint: ["/app/milestone7", "node", "B"]
+    command: *cmd
+    volumes:
+      - ./docker/results/B:/results
+
+  c:
+    <<: *node
+    hostname: m7-c
+    networks:
+      m7net:
+        aliases: [m7-c]
+    entrypoint: ["/app/milestone7", "node", "C"]
+    command: *cmd
+    volumes:
+      - ./docker/results/C:/results
+
+  d:
+    <<: *node
+    hostname: m7-d
+    networks:
+      m7net:
+        aliases: [m7-d]
+    entrypoint: ["/app/milestone7", "node", "D"]
+    command: *cmd
+    volumes:
+      - ./docker/results/D:/results
+
+networks:
+  m7net:
+    driver: bridge
