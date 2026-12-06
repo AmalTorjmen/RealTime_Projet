@@ -1,0 +1,2 @@
+evt,heure_simulee,evenement,t_event_ns,decisions,premiere_decision_ms,derniere_decision_ms,budget_ms,respecte
+0,10:05:00.022,porte G12 indisponible,398502245127,1,4.146,4.146,350,1

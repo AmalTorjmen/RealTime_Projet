@@ -1,0 +1,7 @@
+{"t":17203185561136,"te":17203184517731,"n":"B","task":"T3","k":"risk","flight":"TU701","risk":0.0764,"reeval":0,"queue":60,"inf_us":41.45,"delay":0,"gate_changed":1}
+{"t":17203186110484,"te":17203184529345,"n":"B","task":"T3","k":"risk","flight":"TU702","risk":0.0035,"reeval":0,"queue":60,"inf_us":1.03,"delay":0,"gate_changed":1}
+{"t":17203235379422,"te":17203184476395,"n":"B","task":"T3","k":"risk","flight":"TU701","risk":0.9415,"reeval":0,"queue":60,"inf_us":1.93,"delay":20,"gate_changed":1}
+{"t":17203235558663,"te":17203184510182,"n":"B","task":"T3","k":"risk","flight":"TU703","risk":0.6543,"reeval":0,"queue":60,"inf_us":0.32,"delay":20,"gate_changed":0}
+{"t":17203436464666,"te":17203184536346,"n":"B","task":"T3","k":"risk","flight":"TU701","risk":0.9985,"reeval":1,"queue":120,"inf_us":1.85,"delay":20,"gate_changed":1}
+{"t":17203436558540,"te":17203184536346,"n":"B","task":"T3","k":"risk","flight":"TU702","risk":0.1237,"reeval":1,"queue":120,"inf_us":0.38,"delay":0,"gate_changed":1}
+{"t":17203436580254,"te":17203184536346,"n":"B","task":"T3","k":"risk","flight":"TU703","risk":0.9871,"reeval":1,"queue":120,"inf_us":0.25,"delay":20,"gate_changed":0}

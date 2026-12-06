@@ -1,0 +1,12 @@
+t_mono_ns	t_event_ns	noeud	tache	texte
+17278325861986	17278273632867	C	T4	RISK TU701 96.4 % -> classe 2 CRITIQUE (attente file 0.067 ms)
+17278325883347	17278273632867	C	T4	TU701 : BUS_REQ -> A (bus dedie)
+17278325987834	17278273632867	C	T4	TU701 : PAX_REQ -> D (groupe de 35 passagers, accompagnement prioritaire)
+17278328456513	17278273632867	C	T4	DECISION v1 TU701 : porte G12, bus dedie, accompagnement prioritaire -> A
+17279275458565	17279273403300	C	T4	GATE_ALERT TU701 : porte G12 perdue -> recherche d'une nouvelle porte (attente file 0.165 ms)
+17279275482948	17279273403300	C	T4	TU701 : GATE_REQ -> A (reservation d'une porte)
+17279276587128	17279273403300	C	T4	RISK TU701 98.3 % -> classe 2 CRITIQUE (attente file 1.037 ms)
+17279277935579	17279273403300	C	T4	DECISION v2 TU701 : porte G15, bus dedie, accompagnement prioritaire -> A
+17280527096043	17280273279413	C	T4	RISK TU701 100.0 % -> classe 2 CRITIQUE (attente file 0.099 ms)
+17280527125426	17280273279413	C	T4	TU701 : PAX_REQ -> D (groupe de 35 passagers, accompagnement prioritaire)
+17280528071098	17280273279413	C	T4	DECISION v3 TU701 : porte G15, bus dedie, accompagnement prioritaire -> A

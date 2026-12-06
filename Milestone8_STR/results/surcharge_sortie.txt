@@ -1,0 +1,57 @@
+==================================================================================================
+ AI SMART AIRPORT - Milestone 8 : systeme complet (IA + threads + synchronisation + ordonnancement + reseau)
+==================================================================================================
+4 processus relies par TCP (127.0.0.1, ports 7800-7803) | message : 200 octets | coeurs : 2 | scenario : surcharge
+  A vols et ressources (GEN, T1, T_gate, T4a, T4b)   B IA (T3)   C decision (T4, file IA)   D passagers (T2, T_pax)
+Maillage complet : 4 noeuds, 12 connexions TCP, barriere READY franchie.
+
+Taches temps reel (parametres du rapport, tableau 1.21) et priorites calculees par Deadline Monotonic :
+  tache   noeud  type         T/MIT   D       C       criticite  priorite SCHED_FIFO   role
+  ------  -----  -----------  ------  ------  ------  ---------  -------------------  ------------------------------
+  GEN     A      -            -       -       -       -          95                   evenements exterieurs (simulateur)
+  RX      tous   sporadique   -       -       -       -          92                   reception des messages (1 par lien)
+  T_gate  A      sporadique   50 ms   50 ms   0.5 ms  critique   90                   alerte porte indisponible
+  T1      A      periodique   100 ms  100 ms  1.0 ms  haute      88                   surveillance des vols
+  T4      C      sporadique   100 ms  100 ms  1.0 ms  haute      86                   decision (ordonnanceur intelligent)
+  T4a     A      sporadique   100 ms  100 ms  2.0 ms  haute      86                   reservation porte / bus (GateManager)
+  T4b     A      sporadique   100 ms  100 ms  2.0 ms  haute      86                   reservation porte / bus (GateManager)
+  T_pax   D      sporadique   100 ms  100 ms  0.5 ms  haute      86                   traitement du groupe de passagers
+  T3      B      sporadique   200 ms  200 ms  0.1 ms  moyenne    84                   prediction IA du risque
+  T2      D      periodique   500 ms  500 ms  2.0 ms  moyenne    82                   surveillance de la file de securite
+  T_log   tous   aperiodique  -       -       -       differee   SCHED_OTHER          journal et traces (tache differee)
+  (GEN simule le monde exterieur ; RX recoit les messages, tache tres courte placee au-dessus ; T_log ecrit le journal
+   en tache differee pour ne jamais retarder une tache temps reel. A deadline egale : T1 avant T4, comme au M5.)
+
+=== Scenario de surcharge : au meme instant, N vols sont retardes de 20 min (1/3 faibles, 1/3 a surveiller,
+    1/3 critiques) et N/10 portes occupees tombent en panne. Le nombre d'evenements double d'un palier a l'autre. ===
+Reaction = evenement -> decision du vol, mesuree par A. Chaque rafale arrive 5 ms avant un reveil de T1 : l'attente
+de detection est la meme a chaque palier, seule la charge change. Budget = somme des deadlines de la chaine.
+
+     N | evene- | attente moy. file de C (ms)  | reaction moyenne (ms)        | reaction | jobs hors | decisions   | portes | bus     | coherence
+       | ments  |   crit /   surv / faible     |   crit /   surv / faible     | max (ms) | deadline  | hors budget | ok/dem | ok/dem  |
+-------+--------+------------------------------+------------------------------+----------+-----------+-------------+--------+---------+----------
+10:05:26 +    6.393 ms  A T1      10 retard(s) detecte(s) -> 10 FLIGHT_EVENT vers B
+    10 |     11 |    1.5 /    5.0 /    5.2     |   17.7 /   18.0 /   14.4     |     18.4 |         0 |    0 / 10   |  1/1   |   3/3   | OK
+10:06:26 +    6.594 ms  A T1      20 retard(s) detecte(s) -> 20 FLIGHT_EVENT vers B
+    20 |     22 |    1.5 /    5.4 /    6.7     |   23.5 /   26.1 /   21.3     |     31.9 |         0 |    0 / 20   |  2/2   |   7/7   | OK
+10:07:26 +    7.385 ms  A T1      40 retard(s) detecte(s) -> 40 FLIGHT_EVENT vers B
+    40 |     44 |    1.4 /    5.5 /   10.6     |   39.1 /   40.4 /   39.2     |     59.6 |         0 |    0 / 40   |  4/4   |   9/13  | OK
+10:08:26 +    8.628 ms  A T1      80 retard(s) detecte(s) -> 80 FLIGHT_EVENT vers B
+    80 |     88 |    2.1 /    7.0 /   26.5     |   72.6 /   77.5 /   77.9     |    119.3 |         0 |    0 / 80   |  8/8   |   7/26  | OK
+10:09:26 +   10.726 ms  A T1      160 retard(s) detecte(s) -> 160 FLIGHT_EVENT vers B
+   160 |    176 |    2.2 /    7.8 /   16.4     |  156.4 /  145.8 /  146.9     |    243.3 |        16 |    0 / 160  | 16/16  |   7/55  | OK
+       |   taches hors deadline : T3 16/176 (R max 214 ms)
+10:10:26 +   15.590 ms  A T1      320 retard(s) detecte(s) -> 320 FLIGHT_EVENT vers B
+   320 |    336 |    1.8 /    7.3 /   28.0     |  240.0 /  244.3 /  244.9     |    436.9 |       176 |   12 / 320  | 16/16  |   6/107 | OK
+       |   taches hors deadline : T4a 1/177 (R max 103 ms) T3 175/336 (R max 400 ms)
+
+Lecture : tant que la charge reste sous la capacite des noeuds, toutes les taches respectent leur deadline. Quand le
+nombre d'evenements double au-dela, l'attente dans la file de C (T4) depasse 100 ms : l'IA sert d'abord les vols critiques
+(reaction la plus courte), les vols faibles et a surveiller absorbent le retard. L'IA protege, elle ne cree pas de capacite.
+[D] arret : 432 messages recus, 438 jobs, erreurs de sequence = 0, SCHED_FIFO actif | 425 groupes traites, 14875 passagers
+[B] arret : 684 messages recus, 677 jobs, erreurs de sequence = 0, SCHED_FIFO actif | 677 inferences, moy 0.28 us, max 24.64 us
+[C] arret : 1425 messages recus, 1418 jobs, erreurs de sequence = 0, SCHED_FIFO actif | 682 decisions
+[A] arret : 953 messages recus, 1061 jobs, erreurs de sequence = 0, SCHED_FIFO actif
+
+Ordonnancement SCHED_FIFO : actif | processus fils termines correctement : 3/3
+Fichiers : surcharge_chronologie.txt, surcharge_events.csv, surcharge_decisions.csv, surcharge_tasks.csv, surcharge_jobs_[ABCD].csv, surcharge_msgs_[ABCD].csv

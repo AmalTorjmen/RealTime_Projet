@@ -1,0 +1,9 @@
+t_mono_ns	t_event_ns	noeud	tache	texte
+17203185534000	17203184517731	B	T3	TU701 : risque 7.6 % (retard 0 min, file 60, porte changee oui) inference 41.45 us -> RISK vers C
+17203186094472	17203184529345	B	T3	TU702 : risque 0.3 % (retard 0 min, file 60, porte changee oui) inference 1.03 us -> RISK vers C
+17203235363294	17203184476395	B	T3	TU701 : risque 94.1 % (retard 20 min, file 60, porte changee oui) inference 1.93 us -> RISK vers C
+17203235552833	17203184510182	B	T3	TU703 : risque 65.4 % (retard 20 min, file 60, porte changee non) inference 0.32 us -> RISK vers C
+17203436315870	17203184536346	B	T3	file de securite = 120 personnes : reevaluation de 3 vol(s)
+17203436447551	17203184536346	B	T3	TU701 : risque 99.8 % (retard 20 min, file 120, porte changee oui) inference 1.85 us -> RISK vers C
+17203436520929	17203184536346	B	T3	TU702 : risque 12.4 % (retard 0 min, file 120, porte changee oui) inference 0.38 us -> RISK vers C
+17203436577243	17203184536346	B	T3	TU703 : risque 98.7 % (retard 20 min, file 120, porte changee non) inference 0.25 us -> RISK vers C

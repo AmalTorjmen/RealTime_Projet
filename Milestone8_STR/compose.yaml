@@ -1,0 +1,54 @@
+# Milestone 8 : les 4 noeuds du systeme complet dans 4 conteneurs (reseau bridge m8net), meme code qu'en natif.
+#   sudo docker compose build
+#   sudo docker compose up                                              -> scenario de l'enonce (defaut)
+#   sudo env SCENARIO=simultane docker compose up --force-recreate      -> normal | retard | porte | enonce | simultane | surcharge
+#   sudo env SCENARIO=enonce ARGS="--retard 25 --file 150" docker compose up --force-recreate
+# Resultats : docker/results/A, B, C, D (le bilan complet est affiche par le conteneur a).
+# Le mode interactif (saisie au clavier) se lance en natif : make interactif.
+
+x-node: &node
+  build: .
+  image: milestone8_str:latest
+  working_dir: /results
+  init: true
+  # priorites temps reel SCHED_FIFO (Deadline Monotonic) : droit CAP_SYS_NICE dans le conteneur.
+  # Sans lui, le programme continue en ordonnancement normal et l'indique ("SCHED_FIFO inactif").
+  cap_add:
+    - SYS_NICE
+
+services:
+  a:
+    <<: *node
+    hostname: m8-a
+    networks: { m8net: { aliases: [m8-a] } }
+    entrypoint: ["sh", "-c", "exec /app/milestone8 node A --hosts m8-a,m8-b,m8-c,m8-d --scenario ${SCENARIO:-enonce} --model /app/model/model_lr.txt --tag docker_${SCENARIO:-enonce} ${ARGS:-}"]
+    volumes:
+      - ./docker/results/A:/results
+
+  b:
+    <<: *node
+    hostname: m8-b
+    networks: { m8net: { aliases: [m8-b] } }
+    entrypoint: ["/app/milestone8", "node", "B", "--hosts", "m8-a,m8-b,m8-c,m8-d", "--model", "/app/model/model_lr.txt", "--tag", "docker_${SCENARIO:-enonce}"]
+    volumes:
+      - ./docker/results/B:/results
+
+  c:
+    <<: *node
+    hostname: m8-c
+    networks: { m8net: { aliases: [m8-c] } }
+    entrypoint: ["/app/milestone8", "node", "C", "--hosts", "m8-a,m8-b,m8-c,m8-d", "--tag", "docker_${SCENARIO:-enonce}"]
+    volumes:
+      - ./docker/results/C:/results
+
+  d:
+    <<: *node
+    hostname: m8-d
+    networks: { m8net: { aliases: [m8-d] } }
+    entrypoint: ["/app/milestone8", "node", "D", "--hosts", "m8-a,m8-b,m8-c,m8-d", "--tag", "docker_${SCENARIO:-enonce}"]
+    volumes:
+      - ./docker/results/D:/results
+
+networks:
+  m8net:
+    driver: bridge

@@ -1,0 +1,32 @@
+Chronologie consolidee des 4 noeuds (scenario enonce), triee par horodatage.
+Colonnes : heure simulee de l'evenement d'origine, temps reel ecoule depuis cet evenement, noeud, tache, action.
+
+10:05:00 +    0.013 ms  A GEN     EVENEMENT #0 : retard TU701 +20 min
+10:05:00 +   50.698 ms  A T1      retard de TU701 detecte : +20 min (arrivee 10:40) -> FLIGHT_EVENT vers B
+10:05:00 +   51.031 ms  B T3      TU701 : risque 87.6 % (retard 20 min, file 60, porte changee non) inference 36.17 us -> RISK vers C
+10:05:00 +   52.189 ms  C T4      RISK TU701 87.6 % -> classe 2 CRITIQUE (attente file 0.022 ms)
+10:05:00 +   52.205 ms  C T4      TU701 : BUS_REQ -> A (bus dedie)
+10:05:00 +   52.278 ms  C T4      TU701 : PAX_REQ -> D (groupe de 35 passagers, accompagnement prioritaire)
+10:05:00 +   52.865 ms  D T_pax   TU701 : 35 passagers en correspondance, transfert 8.6 min (accompagnement + file prioritaire) -> PAX_DONE vers C
+10:05:00 +   54.453 ms  A T4a     bus B1 reserve pour TU701 (semaphore des bus 5 -> 4)
+10:05:00 +   54.753 ms  C T4      DECISION v1 TU701 : porte G12, bus dedie, accompagnement prioritaire -> A
+10:05:00 +   54.964 ms  A T4b     >>> DECISION v1 TU701 : porte G12, bus B1 dedie, accompagnement prioritaire | risque 87.6 % (CRITIQUE) | budget 600 ms
+10:06:00 +    0.007 ms  A GEN     EVENEMENT #1 : porte G12 indisponible
+10:06:00 +    0.693 ms  A T_gate  porte G12 indisponible : TU701 perd sa porte -> GATE_ALERT vers C + mise a jour IA vers B
+10:06:00 +    1.011 ms  B T3      TU701 : risque 94.0 % (retard 20 min, file 60, porte changee oui) inference 1.63 us -> RISK vers C
+10:06:00 +    1.864 ms  C T4      GATE_ALERT TU701 : porte G12 perdue -> recherche d'une nouvelle porte (attente file 0.024 ms)
+10:06:00 +    1.872 ms  C T4      TU701 : GATE_REQ -> A (reservation d'une porte)
+10:06:00 +    2.949 ms  C T4      RISK TU701 94.0 % -> classe 2 CRITIQUE (attente file 0.841 ms)
+10:06:00 +    3.996 ms  A T4a     GateManager : G15 pour TU701 (classe 2, semaphore 2 -> 1, attente 1.535 ms)
+10:06:00 +    4.340 ms  C T4      DECISION v2 TU701 : porte G15, bus dedie, accompagnement prioritaire -> A
+10:06:00 +    4.540 ms  A T4b     >>> DECISION v2 TU701 : porte G15, bus B1 dedie, accompagnement prioritaire | risque 94.0 % (CRITIQUE) | budget 350 ms
+10:07:00 +    0.007 ms  A GEN     EVENEMENT #2 : file de securite 120 personnes
+10:07:00 +    0.216 ms  D RX      capteur de la file de securite : 120 personnes
+10:07:00 +  251.978 ms  D T2      file de securite : 120 personnes (seuil 100) -> QUEUE_ALERT vers B
+10:07:00 +  252.183 ms  B T3      file de securite = 120 personnes : reevaluation de 1 vol(s)
+10:07:00 +  252.291 ms  B T3      TU701 : risque 99.8 % (retard 20 min, file 120, porte changee oui) inference 1.75 us -> RISK vers C
+10:07:00 +  253.391 ms  C T4      RISK TU701 99.8 % -> classe 2 CRITIQUE (attente file 0.015 ms)
+10:07:00 +  253.413 ms  C T4      TU701 : PAX_REQ -> D (groupe de 35 passagers, accompagnement prioritaire)
+10:07:00 +  254.099 ms  D T_pax   TU701 : 35 passagers en correspondance, transfert 11.6 min (accompagnement + file prioritaire) -> PAX_DONE vers C
+10:07:00 +  254.416 ms  C T4      DECISION v3 TU701 : porte G15, bus dedie, accompagnement prioritaire -> A
+10:07:00 +  254.619 ms  A T4a     >>> DECISION v3 TU701 : porte G15, bus B1 dedie, accompagnement prioritaire | risque 99.8 % (CRITIQUE) | budget 1000 ms

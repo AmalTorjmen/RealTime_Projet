@@ -1,0 +1,3 @@
+{"t":409677537459,"te":409626499816,"n":"B","task":"T3","k":"risk","flight":"TU701","risk":0.9636,"reeval":0,"queue":60,"inf_us":15.82,"delay":25,"gate_changed":0}
+{"t":410627063509,"te":410626198937,"n":"B","task":"T3","k":"risk","flight":"TU701","risk":0.9833,"reeval":0,"queue":60,"inf_us":1.64,"delay":25,"gate_changed":1}
+{"t":411878594082,"te":411626218417,"n":"B","task":"T3","k":"risk","flight":"TU701","risk":0.9999,"reeval":1,"queue":150,"inf_us":1.61,"delay":25,"gate_changed":1}

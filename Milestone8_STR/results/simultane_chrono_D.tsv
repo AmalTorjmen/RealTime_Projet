@@ -1,0 +1,7 @@
+t_mono_ns	t_event_ns	noeud	tache	texte
+17172956520486	17172956316796	D	RX	capteur de la file de securite : 120 personnes
+17173008710177	17172956270019	D	T_pax	TU701 : 35 passagers en correspondance, transfert 11.6 min (accompagnement + file prioritaire) -> PAX_DONE vers C
+17173009744848	17172956299239	D	T_pax	TU703 : 35 passagers en correspondance, transfert 17.6 min -> PAX_DONE vers C
+17173207748333	17172956316796	D	T2	file de securite : 120 personnes (seuil 100) -> QUEUE_ALERT vers B
+17173210123568	17172956316796	D	T_pax	TU701 : 35 passagers en correspondance, transfert 11.6 min (accompagnement + file prioritaire) -> PAX_DONE vers C
+17173211174329	17172956316796	D	T_pax	TU703 : 35 passagers en correspondance, transfert 11.6 min (accompagnement + file prioritaire) -> PAX_DONE vers C

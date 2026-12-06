@@ -1,0 +1,111 @@
+==================================================================================================
+ AI SMART AIRPORT - Milestone 8 : systeme complet (IA + threads + synchronisation + ordonnancement + reseau)
+==================================================================================================
+4 processus relies par TCP (127.0.0.1, ports 7800-7803) | message : 200 octets | coeurs : 2 | scenario : porte
+  A vols et ressources (GEN, T1, T_gate, T4a, T4b)   B IA (T3)   C decision (T4, file IA)   D passagers (T2, T_pax)
+Maillage complet : 4 noeuds, 12 connexions TCP, barriere READY franchie.
+
+Taches temps reel (parametres du rapport, tableau 1.21) et priorites calculees par Deadline Monotonic :
+  tache   noeud  type         T/MIT   D       C       criticite  priorite SCHED_FIFO   role
+  ------  -----  -----------  ------  ------  ------  ---------  -------------------  ------------------------------
+  GEN     A      -            -       -       -       -          95                   evenements exterieurs (simulateur)
+  RX      tous   sporadique   -       -       -       -          92                   reception des messages (1 par lien)
+  T_gate  A      sporadique   50 ms   50 ms   0.5 ms  critique   90                   alerte porte indisponible
+  T1      A      periodique   100 ms  100 ms  1.0 ms  haute      88                   surveillance des vols
+  T4      C      sporadique   100 ms  100 ms  1.0 ms  haute      86                   decision (ordonnanceur intelligent)
+  T4a     A      sporadique   100 ms  100 ms  2.0 ms  haute      86                   reservation porte / bus (GateManager)
+  T4b     A      sporadique   100 ms  100 ms  2.0 ms  haute      86                   reservation porte / bus (GateManager)
+  T_pax   D      sporadique   100 ms  100 ms  0.5 ms  haute      86                   traitement du groupe de passagers
+  T3      B      sporadique   200 ms  200 ms  0.1 ms  moyenne    84                   prediction IA du risque
+  T2      D      periodique   500 ms  500 ms  2.0 ms  moyenne    82                   surveillance de la file de securite
+  T_log   tous   aperiodique  -       -       -       differee   SCHED_OTHER          journal et traces (tache differee)
+  (GEN simule le monde exterieur ; RX recoit les messages, tache tres courte placee au-dessus ; T_log ecrit le journal
+   en tache differee pour ne jamais retarder une tache temps reel. A deadline egale : T1 avant T4, comme au M5.)
+
+Aeroport (milestone 4) : TU701 -> G12, TU702 -> G20, TU703 -> G22 ; portes libres G15, G18 (semaphore = 2) ; 5 bus.
+TU701 : arrivee prevue 10:20, 240 passagers dont 35 en correspondance pour 11:15 (55 min).
+Scenario "porte" (1 minute simulee = 1000 ms reelles) :
+  10:05:00.000  porte indisponible G12
+  10:06:00.000  fin
+
+En direct (noeud A ; la chronologie complete des 4 noeuds est affichee dans le bilan) :
+heure    depuis l'evt    noeud/tache  action
+-------- --------------  -----------  -------------------------------------------------------------------
+10:05:00 +    0.014 ms  A GEN     EVENEMENT #0 : porte G12 indisponible
+10:05:00 +    0.571 ms  A T_gate  porte G12 indisponible : TU701 perd sa porte -> GATE_ALERT vers C + mise a jour IA vers B
+10:05:00 +    3.848 ms  A T4a     GateManager : G15 pour TU701 (classe 1, semaphore 2 -> 1, attente 1.557 ms)
+10:05:00 +    4.262 ms  A T4b     >>> DECISION v1 TU701 : porte G15, sans bus, sans accompagnement | risque 7.6 % (faible) | budget 350 ms
+
+==================================================================================================
+ BILAN DU SCENARIO "porte"
+==================================================================================================
+
+Chronologie consolidee des 4 noeuds (triee par horodatage ; heure simulee de l'evenement + temps reel ecoule) :
+heure    depuis l'evt    noeud/tache  action
+-------- --------------  -----------  -------------------------------------------------------------------
+10:05:00 +    0.014 ms  A GEN     EVENEMENT #0 : porte G12 indisponible
+10:05:00 +    0.571 ms  A T_gate  porte G12 indisponible : TU701 perd sa porte -> GATE_ALERT vers C + mise a jour IA vers B
+10:05:00 +    0.863 ms  B T3      TU701 : risque 7.6 % (retard 0 min, file 60, porte changee oui) inference 14.47 us -> RISK vers C
+10:05:00 +    1.664 ms  C T4      GATE_ALERT TU701 : porte G12 perdue -> recherche d'une nouvelle porte (attente file 0.012 ms)
+10:05:00 +    1.676 ms  C T4      TU701 : GATE_REQ -> A (reservation d'une porte)
+10:05:00 +    2.737 ms  C T4      RISK TU701 7.6 % -> classe 0 faible (attente file 0.831 ms)
+10:05:00 +    3.848 ms  A T4a     GateManager : G15 pour TU701 (classe 1, semaphore 2 -> 1, attente 1.557 ms)
+10:05:00 +    4.119 ms  C T4      DECISION v1 TU701 : porte G15, sans bus, sans accompagnement -> A
+10:05:00 +    4.262 ms  A T4b     >>> DECISION v1 TU701 : porte G15, sans bus, sans accompagnement | risque 7.6 % (faible) | budget 350 ms
+
+Decision finale par vol :
+  TU701  risque   7.6 % (faible      )  porte G15     sans bus       sans accompagnement          pas de suivi passagers  (1 version)
+
+Chronologie des evenements et temps de reaction (evenement -> decision recue par A, horloge de A) :
+  heure simulee  evenement                           -> 1re decision   derniere decision   budget de la chaine
+  10:05:00.022   porte G12 indisponible             ->       4.15 ms        4.15 ms          350 ms  respecte
+  (budget = somme des deadlines des taches traversees par la chaine qui a produit la decision ;
+   l'attente du prochain reveil de T1 (100 ms) ou de T2 (500 ms) fait partie du temps mesure)
+
+  Evenement initial (10:05:00.022) -> decision finale (10:05:00.270) : 4.15 ms reels, soit 0.2 s de temps simule.
+  Cette duree suit surtout l'arrivee des evenements eux-memes ; le temps de calcul du systeme est le temps de reaction ci-dessus.
+
+Temps de reponse de toutes les taches (R = fin - activation, C = fin - debut ; tous les noeuds) :
+  tache   noeud  prio  D (ms)   jobs   C moy (ms)  C max (ms)  R moy (ms)  R max (ms)  R max / D   deadlines manquees
+  T_gate  A      90       50       1       0.645       0.645       0.678       0.678      1.4 %   0 
+  T1      A      88      100      13       1.003       1.004       1.110       1.174      1.2 %   0 
+  T4      C      86      100       3       0.784       1.083       1.069       1.837      1.8 %   0 
+  T4a/b   A      86      100       2       1.150       2.176       1.178       2.223      2.2 %   0 
+  T_pax   D      86      100       0   (aucune activation)
+  T3      B      84      200       1       0.154       0.154       0.191       0.191      0.1 %   0 
+  T2      D      82      500       3       2.001       2.001       2.080       2.117      0.4 %   0 
+
+Synchronisation (M4) et coherence de l'etat reparti (M7) :
+  portes : semaphore free_count 2 -> 1 (minimum 1), portes reellement libres = 1, attentes sur le semaphore = 0,
+           delais de 80 ms depasses = 0, double attribution = 0  =>  COHERENT
+  bus    : semaphore des bus 5 -> 5, bus en service au maximum = 0 / 5, refus = 0  =>  COHERENT
+  vue de C comparee au GateManager et aux bus de A : 1 vol(s), 0 divergence(s) porte, 0 divergence(s) bus  =>  COHERENT
+  messages : erreurs de sequence = 0 (A) ; ordonnancement SCHED_FIFO : A actif, B actif, C actif, D actif
+
+Reponses aux questions de la demonstration (calculees a partir de cette execution) :
+  * Quel vol etait critique ? Aucun n'a atteint le seuil de 70 % ; le plus risque est TU701 (7.6 %).
+  * Quelle tache etait la plus critique et quelle etait sa deadline ? T_gate (alerte porte) : D = 50 ms, la plus courte,
+    donc la priorite la plus haute par Deadline Monotonic (90). 
+    Temps de reponse mesure : 0.678 ms au maximum (1.4 % de sa deadline).
+  * Pourquoi une tache a-t-elle ete executee avant une autre ?
+    - entre threads : priorite fixe par deadline (T_gate 90 > T1 88 > T4 86 > T3 84 > T2 82), preemption SCHED_FIFO ;
+    - dans la file de C : la file etait vide a chaque decision, la priorite IA n'a pas eu a reordonner
+      (voir le scenario "simultane" ou "surcharge" pour un reordonnancement).
+  * Quelle ressource etait protegee par le semaphore ? Les portes (semaphore free_count = portes libres, + mutex a
+    heritage de priorite du GateManager pour la recherche) et les bus (semaphore des bus, 5 bus).
+  * Quel a ete le temps de reponse ? Voir le temps de reaction par evenement ci-dessus ; T4 (decision) : R max = 1.837 ms
+    pour D = 100 ms.
+  * Que se passe-t-il si le nombre d'evenements double ? (resultats de make surcharge, fichier surcharge_levels.csv)
+      N =  10 vols : attente dans la file de C critiques 1.5 ms / faibles 5.2 ms ; reaction moyenne 16.7 ms ; jobs hors deadline 0 ; decisions hors budget 0 / 10
+      N =  20 vols : attente dans la file de C critiques 1.5 ms / faibles 6.7 ms ; reaction moyenne 23.6 ms ; jobs hors deadline 0 ; decisions hors budget 0 / 20
+      N =  40 vols : attente dans la file de C critiques 1.4 ms / faibles 10.6 ms ; reaction moyenne 39.5 ms ; jobs hors deadline 0 ; decisions hors budget 0 / 40
+      N =  80 vols : attente dans la file de C critiques 2.1 ms / faibles 26.5 ms ; reaction moyenne 76.0 ms ; jobs hors deadline 0 ; decisions hors budget 0 / 80
+      N = 160 vols : attente dans la file de C critiques 2.2 ms / faibles 16.4 ms ; reaction moyenne 149.7 ms ; jobs hors deadline 16 ; decisions hors budget 0 / 160
+      N = 320 vols : attente dans la file de C critiques 1.8 ms / faibles 28.0 ms ; reaction moyenne 243.1 ms ; jobs hors deadline 176 ; decisions hors budget 12 / 320
+[C] arret : 5 messages recus, 3 jobs, erreurs de sequence = 0, SCHED_FIFO actif | 1 decisions
+[B] arret : 2 messages recus, 1 jobs, erreurs de sequence = 0, SCHED_FIFO actif | 1 inferences, moy 14.47 us, max 14.47 us
+[D] arret : 1 messages recus, 3 jobs, erreurs de sequence = 0, SCHED_FIFO actif | 0 groupes traites, 0 passagers
+[A] arret : 6 messages recus, 18 jobs, erreurs de sequence = 0, SCHED_FIFO actif
+
+Ordonnancement SCHED_FIFO : actif | processus fils termines correctement : 3/3
+Fichiers : porte_chronologie.txt, porte_events.csv, porte_decisions.csv, porte_tasks.csv, porte_jobs_[ABCD].csv, porte_msgs_[ABCD].csv

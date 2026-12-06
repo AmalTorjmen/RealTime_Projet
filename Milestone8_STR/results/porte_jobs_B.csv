@@ -1,0 +1,2 @@
+run,noeud,tache,flight,evt,D_ms,prio,act_ns,start_ns,end_ns,C_ms,R_ms,deadline_ok
+0,B,T3,0,0,200,84,398502949239,398502986212,398503140238,0.1540,0.1910,1

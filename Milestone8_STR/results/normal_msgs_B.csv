@@ -1,0 +1,2 @@
+run,evt,flight,cls,id,seq,corr,type,src,dst,t_event_ns,t_send_ns,t_recv_ns,t_pop_ns,comm_us,file_us
+0,-1,-1,0,7,3,0,SHUTDOWN,A,B,0,395648587926,395648666186,395648690590,78.260,24.404

@@ -1,0 +1,21 @@
+t_mono_ns	t_event_ns	noeud	tache	texte
+17203184493403	17203184476395	A	GEN	EVENEMENT #0 : retard TU701 +20 min
+17203184511455	17203184510182	A	GEN	EVENEMENT #1 : retard TU703 +20 min
+17203184519382	17203184517731	A	GEN	EVENEMENT #2 : porte G12 indisponible
+17203184530472	17203184529345	A	GEN	EVENEMENT #3 : porte G20 indisponible
+17203184537322	17203184536346	A	GEN	EVENEMENT #4 : file de securite 120 personnes
+17203185159867	17203184517731	A	T_gate	porte G12 indisponible : TU701 perd sa porte -> GATE_ALERT vers C + mise a jour IA vers B
+17203185903924	17203184529345	A	T_gate	porte G20 indisponible : TU702 perd sa porte -> GATE_ALERT vers C + mise a jour IA vers B
+17203188687391	17203184517731	A	T4a	GateManager : G15 pour TU701 (classe 1, semaphore 2 -> 2, attente 1.538 ms)
+17203189613640	17203184529345	A	T4b	GateManager : G15 pour TU702 (classe 1, semaphore 2 -> 2, attente 1.515 ms)
+17203189898831	17203184517731	A	T4a	>>> DECISION v1 TU701 : porte G15, sans bus, sans accompagnement | risque 7.6 % (faible) | budget 350 ms
+17203190122520	17203184529345	A	T4b	>>> DECISION v1 TU702 : porte G15, sans bus, sans accompagnement | risque 0.3 % (faible) | budget 350 ms
+17203235081382	17203184476395	A	T1	retard de TU701 detecte : +20 min (arrivee 10:40) -> FLIGHT_EVENT vers B
+17203235233403	17203184510182	A	T1	retard de TU703 detecte : +20 min (arrivee 10:50) -> FLIGHT_EVENT vers B
+17203238669847	17203184476395	A	T4a	bus B1 reserve pour TU701 (semaphore des bus 5 -> 5)
+17203238802815	17203184510182	A	T4b	>>> DECISION v1 TU703 : porte G22, sans bus, sans accompagnement | risque 65.4 % (a surveiller) | budget 600 ms
+17203239115364	17203184476395	A	T4a	>>> DECISION v2 TU701 : porte G15, bus B1 dedie, accompagnement prioritaire | risque 94.1 % (CRITIQUE) | budget 600 ms
+17203439163437	17203184536346	A	T4a	>>> DECISION v3 TU701 : porte G15, bus B1 dedie, accompagnement prioritaire | risque 99.8 % (CRITIQUE) | budget 1000 ms
+17203440218515	17203184536346	A	T4a	>>> DECISION v2 TU702 : porte G15, sans bus, sans accompagnement | risque 12.4 % (faible) | budget 800 ms
+17203440858218	17203184536346	A	T4b	bus B2 reserve pour TU703 (semaphore des bus 5 -> 5)
+17203441341764	17203184536346	A	T4a	>>> DECISION v2 TU703 : porte G22, bus B2 dedie, accompagnement prioritaire | risque 98.7 % (CRITIQUE) | budget 1000 ms

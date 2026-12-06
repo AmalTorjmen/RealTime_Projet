@@ -1,0 +1,3 @@
+Chronologie consolidee des 4 noeuds (scenario normal), triee par horodatage.
+Colonnes : heure simulee de l'evenement d'origine, temps reel ecoule depuis cet evenement, noeud, tache, action.
+

@@ -1,0 +1,5 @@
+t_mono_ns	t_event_ns	noeud	tache	texte
+398502258715	398502245127	A	GEN	EVENEMENT #0 : porte G12 indisponible
+398502816133	398502245127	A	T_gate	porte G12 indisponible : TU701 perd sa porte -> GATE_ALERT vers C + mise a jour IA vers B
+398506093541	398502245127	A	T4a	GateManager : G15 pour TU701 (classe 1, semaphore 2 -> 1, attente 1.557 ms)
+398506507054	398502245127	A	T4b	>>> DECISION v1 TU701 : porte G15, sans bus, sans accompagnement | risque 7.6 % (faible) | budget 350 ms

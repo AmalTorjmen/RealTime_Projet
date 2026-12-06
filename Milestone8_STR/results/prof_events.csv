@@ -1,0 +1,4 @@
+evt,heure_simulee,evenement,t_event_ns,decisions,premiere_decision_ms,derniere_decision_ms,budget_ms,respecte
+0,10:05:00.023,retard TU701 +25 min,409626499816,1,54.692,54.692,600,1
+1,10:06:00.005,porte G12 indisponible,410626198937,1,4.219,4.219,350,1
+2,10:07:00.006,file de securite 150 personnes,411626218417,1,254.308,254.308,1000,1

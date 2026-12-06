@@ -1,0 +1,11 @@
+t_mono_ns	t_event_ns	noeud	tache	texte
+17090097841072	17090097828112	A	GEN	EVENEMENT #0 : retard TU701 +20 min
+17090148526107	17090097828112	A	T1	retard de TU701 detecte : +20 min (arrivee 10:40) -> FLIGHT_EVENT vers B
+17090152281130	17090097828112	A	T4a	bus B1 reserve pour TU701 (semaphore des bus 5 -> 4)
+17090152791966	17090097828112	A	T4b	>>> DECISION v1 TU701 : porte G12, bus B1 dedie, accompagnement prioritaire | risque 87.6 % (CRITIQUE) | budget 600 ms
+17091097503505	17091097496775	A	GEN	EVENEMENT #1 : porte G12 indisponible
+17091098190157	17091097496775	A	T_gate	porte G12 indisponible : TU701 perd sa porte -> GATE_ALERT vers C + mise a jour IA vers B
+17091101493188	17091097496775	A	T4a	GateManager : G15 pour TU701 (classe 2, semaphore 2 -> 1, attente 1.535 ms)
+17091102036606	17091097496775	A	T4b	>>> DECISION v2 TU701 : porte G15, bus B1 dedie, accompagnement prioritaire | risque 94.0 % (CRITIQUE) | budget 350 ms
+17092097506862	17092097500088	A	GEN	EVENEMENT #2 : file de securite 120 personnes
+17092352119312	17092097500088	A	T4a	>>> DECISION v3 TU701 : porte G15, bus B1 dedie, accompagnement prioritaire | risque 99.8 % (CRITIQUE) | budget 1000 ms

@@ -1,0 +1,7 @@
+# seuls src/ et model/ sont copies dans l'image
+build/
+results/
+figs/
+docker/
+scripts/
+*.md

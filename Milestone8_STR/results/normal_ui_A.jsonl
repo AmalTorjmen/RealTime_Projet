@@ -1,0 +1,2 @@
+{"t":392694220108,"te":0,"n":"A","task":"GEN","k":"init","scenario":"normal","t0":392994132558,"speed":1000,"nbus":5,"sem":2,"nosync":0,"gates":[{"g":"G12","owner":"TU701"},{"g":"G15","owner":""},{"g":"G18","owner":""},{"g":"G20","owner":"TU702"},{"g":"G22","owner":"TU703"}]}
+{"t":395648565689,"te":0,"n":"A","task":"GEN","k":"end","stats_ok":1}

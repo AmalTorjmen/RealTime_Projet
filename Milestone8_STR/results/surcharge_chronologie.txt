@@ -1,0 +1,9 @@
+Chronologie consolidee des 4 noeuds (scenario surcharge), triee par horodatage.
+Colonnes : heure simulee de l'evenement d'origine, temps reel ecoule depuis cet evenement, noeud, tache, action.
+
+10:05:26 +    6.195 ms  A T1      10 retard(s) detecte(s) -> 10 FLIGHT_EVENT vers B
+10:06:26 +    6.664 ms  A T1      20 retard(s) detecte(s) -> 20 FLIGHT_EVENT vers B
+10:07:26 +    7.512 ms  A T1      40 retard(s) detecte(s) -> 40 FLIGHT_EVENT vers B
+10:08:26 +    8.731 ms  A T1      80 retard(s) detecte(s) -> 80 FLIGHT_EVENT vers B
+10:09:26 +   11.218 ms  A T1      160 retard(s) detecte(s) -> 160 FLIGHT_EVENT vers B
+10:10:26 +   17.355 ms  A T1      320 retard(s) detecte(s) -> 320 FLIGHT_EVENT vers B

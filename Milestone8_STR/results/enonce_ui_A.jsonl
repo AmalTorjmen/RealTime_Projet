@@ -1,0 +1,11 @@
+{"t":17089797518570,"te":0,"n":"A","task":"GEN","k":"init","scenario":"enonce","t0":17090097459623,"speed":1000,"nbus":5,"sem":2,"nosync":0,"gates":[{"g":"G12","owner":"TU701"},{"g":"G15","owner":""},{"g":"G18","owner":""},{"g":"G20","owner":"TU702"},{"g":"G22","owner":"TU703"}]}
+{"t":17090097847025,"te":17090097828112,"n":"A","task":"GEN","k":"event","evt":0,"kind":1,"desc":"retard TU701 +20 min"}
+{"t":17090152287061,"te":17090097828112,"n":"A","task":"T4a","k":"bus_res","bus":1,"flight":"TU701","sem":4}
+{"t":17090152807734,"te":17090097828112,"n":"A","task":"T4b","k":"decision","flight":"TU701","v":1,"gate":"G12","bus":1,"escort":1,"risk":0.8763,"cls":2,"transfer":8.62,"lat_ms":54.802,"budget":600,"evt":0}
+{"t":17091097509578,"te":17091097496775,"n":"A","task":"GEN","k":"event","evt":1,"kind":2,"desc":"porte G12 indisponible"}
+{"t":17091098141754,"te":17091097496775,"n":"A","task":"T_gate","k":"gate_down","gate":"G12","flight":"TU701","sem":2}
+{"t":17091101513857,"te":17091097496775,"n":"A","task":"T4a","k":"gate_res","gate":"G15","flight":"TU701","sem":1,"wait_ms":1.535}
+{"t":17091102043329,"te":17091097496775,"n":"A","task":"T4b","k":"decision","flight":"TU701","v":2,"gate":"G15","bus":1,"escort":1,"risk":0.9403,"cls":2,"transfer":8.62,"lat_ms":4.408,"budget":350,"evt":1}
+{"t":17092097515944,"te":17092097500088,"n":"A","task":"GEN","k":"event","evt":2,"kind":4,"desc":"file de securite 120 personnes"}
+{"t":17092352141111,"te":17092097500088,"n":"A","task":"T4a","k":"decision","flight":"TU701","v":3,"gate":"G15","bus":1,"escort":1,"risk":0.9984,"cls":2,"transfer":11.62,"lat_ms":254.486,"budget":1000,"evt":2}
+{"t":17094052536428,"te":0,"n":"A","task":"GEN","k":"end","stats_ok":1}

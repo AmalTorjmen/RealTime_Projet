@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>AI Smart Airport - tableau de bord</title>
+<style>
+  :root {
+    --ink: #1d1d1f; --ink2: #5f6368; --line: #e3e5e8; --bg: #f6f7f8; --card: #ffffff;
+    --A: #2a6fdb; --B: #129c84; --C: #e0712c; --D: #7b5cc4;
+    --c0: #8a9099; --c1: #e0912c; --c2: #d23f3f; --ok: #1f8a4c; --bad: #c62828;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 15px; font-weight: 600; margin: 0; }
+  header .sub { color: var(--ink2); }
+  header .spacer { flex: 1; }
+  select { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+  label.follow { color: var(--ink2); display: flex; gap: 6px; align-items: center; }
+  .pill { padding: 2px 10px; border-radius: 999px; font-size: 12px; border: 1px solid var(--line); color: var(--ink2); }
+  .pill.live { border-color: #f3c6c6; color: var(--bad); background: #fdf2f2; }
+  .pill.done { border-color: #c9e6d4; color: var(--ok); background: #f1f9f4; }
+  .clock { font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; }
+  main { padding: 16px 20px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .full { grid-column: 1 / -1; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+  section h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--ink2); margin: 0 0 10px; }
+  .muted { color: var(--ink2); }
+  .num { font-variant-numeric: tabular-nums; }
+  /* noeuds */
+  .nodes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .node { border: 1px solid var(--line); border-left: 4px solid var(--nc); border-radius: 8px; padding: 8px 10px; transition: background .4s; min-width: 0; }
+  .node.active { background: color-mix(in srgb, var(--nc) 8%, white); }
+  .node .t { font-weight: 600; }
+  .node .tasks { color: var(--ink2); font-size: 12px; margin: 2px 0 6px; }
+  .node .last { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* vols */
+  .flights { display: grid; gap: 8px; }
+  .flight { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: grid; grid-template-columns: 70px 1fr; gap: 4px 12px; align-items: center; }
+  .flight .name { font-weight: 600; }
+  .bar { position: relative; height: 10px; background: #eef0f2; border-radius: 5px; overflow: hidden; }
+  .bar > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px; transition: width .4s; }
+  .bar .mark { position: absolute; top: -2px; bottom: -2px; width: 1px; background: #b9bec5; }
+  .riskrow { display: flex; align-items: center; gap: 10px; }
+  .riskrow .bar { flex: 1; }
+  .cls { font-size: 12px; font-weight: 600; min-width: 92px; text-align: right; }
+  .facts { grid-column: 2; color: var(--ink2); font-size: 12px; }
+  .facts b { color: var(--ink); font-weight: 600; }
+  /* ressources */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .chip { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; min-width: 74px; }
+  .chip .g { font-weight: 600; }
+  .chip .s { font-size: 11px; color: var(--ink2); }
+  .chip.free { border-style: dashed; }
+  .chip.down { background: #fbeaea; border-color: #efc2c2; }
+  .chip.down .s { color: var(--bad); }
+  .chip.used .s { color: var(--ink); }
+  .chip.conflict { background: #fff3e0; border-color: #f0b46b; }
+  .sem { display: flex; gap: 18px; margin: 2px 0 10px; }
+  .sem div { color: var(--ink2); }
+  .sem b { color: var(--ink); font-size: 16px; }
+  .verdict { font-weight: 600; }
+  .verdict.ok { color: var(--ok); } .verdict.bad { color: var(--bad); }
+  /* chronologie */
+  .chrono { max-height: 430px; overflow: auto; border-top: 1px solid var(--line); }
+  .evh { position: sticky; top: 0; background: #fafbfc; border-bottom: 1px solid var(--line); padding: 6px 4px; font-weight: 600; }
+  .row { display: grid; grid-template-columns: 92px 22px 54px minmax(0, 1fr); gap: 8px; padding: 3px 4px; border-bottom: 1px solid #f1f2f4; font-size: 12px; }
+  .row .ms { text-align: right; color: var(--ink2); }
+  .row .nd { color: #fff; border-radius: 4px; text-align: center; font-weight: 600; }
+  .row .tk { color: var(--ink2); }
+  .row.dec { background: #f7faff; }
+  .row.dec .tx { font-weight: 600; }
+  .filters { display: flex; gap: 10px; margin-bottom: 8px; color: var(--ink2); }
+  /* tableaux */
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--ink2); font-weight: 600; }
+  td.r, th.r { text-align: right; }
+  .mini { display: inline-block; vertical-align: middle; width: 90px; height: 8px; background: #eef0f2; border-radius: 4px; position: relative; overflow: hidden; }
+  .mini span { position: absolute; left: 0; top: 0; bottom: 0; }
+  .hint { color: var(--ink2); font-size: 12px; margin-top: 8px; }
+  .empty { color: var(--ink2); padding: 18px 4px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>AI Smart Airport</h1>
+    <div class="sub">Milestone 8 : système complet, tableau de bord</div>
+  </div>
+  <select id="run"></select>
+  <label class="follow"><input type="checkbox" id="follow" checked> suivre la dernière exécution</label>
+  <span id="status" class="pill">en attente</span>
+  <div class="spacer"></div>
+  <div class="muted">heure simulée</div>
+  <div id="clock" class="clock num">--:--:--</div>
+</header>
+
+<main>
+  <section class="full">
+    <h2>Les 4 nœuds (processus reliés par TCP)</h2>
+    <div class="nodes" id="nodes"></div>
+  </section>
+
+  <section id="secFlights">
+    <h2>Vols : risque prédit par l'IA et décision</h2>
+    <div class="flights" id="flights"><div class="empty">En attente d'un scénario.</div></div>
+  </section>
+
+  <section id="secRes">
+    <h2>Ressources protégées (sémaphores et GateManager)</h2>
+    <div id="res"><div class="empty">-</div></div>
+  </section>
+
+  <section id="secLevels" class="full" hidden>
+    <h2>Surcharge : N vols perturbés au même instant, N double à chaque palier</h2>
+    <div id="levels"></div>
+  </section>
+
+  <section>
+    <h2>Chronologie (4 nœuds, triée par horodatage)</h2>
+    <div class="filters" id="filters"></div>
+    <div class="chrono" id="chrono"><div class="empty">-</div></div>
+  </section>
+
+  <section>
+    <h2>Temps de réaction : événement → décision</h2>
+    <div id="react"><div class="empty">-</div></div>
+    <h2 style="margin-top:16px">Tâches : temps de réponse maximal / deadline</h2>
+    <div id="tasks"><div class="empty">Disponible à la fin du scénario.</div></div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const NODE = {
+  A: { name: "A - vols et ressources", tasks: "GEN, T1 (100 ms), T_gate (50 ms), T4a/T4b (réservations)" },
+  B: { name: "B - IA", tasks: "T3 : prédiction du risque (200 ms)" },
+  C: { name: "C - décision", tasks: "T4 (100 ms) : file servie par risque IA" },
+  D: { name: "D - passagers", tasks: "T2 (500 ms), T_pax (100 ms)" },
+};
+const CLS = ["faible", "à surveiller", "critique"];
+const CLSCOL = ["var(--c0)", "var(--c1)", "var(--c2)"];
+const SIM0 = 10 * 3600 + 5 * 60;
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt !== undefined) e.textContent = txt; return e; };
+const fmt = (v, d = 1) => Number(v).toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+let current = null, lastSig = "", ended = false, filter = { A: true, B: true, C: true, D: true };
+
+function simStr(t, init) {
+  if (!init) return "--:--:--";
+  const s = SIM0 + (t - init.t0) / 1e6 / init.speed * 60;
+  const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, se = Math.floor(s % 60);
+  return [h, m, se].map((x) => String(Math.max(0, x)).padStart(2, "0")).join(":");
+}
+
+/* reconstruit l'etat a partir du journal structure */
+function build(ui) {
+  const st = { init: null, flights: new Map(), gates: new Map(), buses: [], semGate: null, semBus: null, queue: 60,
+               events: [], evByIdx: new Map(), levels: [], lastT: 0, overtakes: [] };
+  const fl = (name) => {
+    if (!st.flights.has(name)) st.flights.set(name, { name, risk: null, cls: null, gate: "", bus: 0, escort: 0, transfer: 0, v: 0, lostGate: "" });
+    return st.flights.get(name);
+  };
+  for (const r of ui) {
+    st.lastT = Math.max(st.lastT, r.t);
+    switch (r.k) {
+      case "init":
+        st.init = r; st.semGate = r.sem; st.semBus = r.nbus; st.buses = Array(r.nbus).fill("");
+        for (const g of r.gates || []) { st.gates.set(g.g, { g: g.g, owner: g.owner, up: true, conflict: "" }); if (g.owner) fl(g.owner).gate = g.g; }
+        break;
+      case "event": {
+        const e = { evt: r.evt, desc: r.desc, te: r.te, t: r.t, dec: [] };
+        st.events.push(e); st.evByIdx.set(r.evt, e); break;
+      }
+      case "gate_down": {
+        const g = st.gates.get(r.gate); if (g) { g.up = false; g.owner = ""; }
+        if (r.flight) { const f = fl(r.flight); f.lostGate = r.gate; f.gate = ""; }
+        st.semGate = r.sem; break;
+      }
+      case "gate_up": { const g = st.gates.get(r.gate); if (g) g.up = true; st.semGate = r.sem; break; }
+      case "gate_res": {
+        if (r.gate) {
+          const g = st.gates.get(r.gate);
+          if (g) { if (g.owner && g.owner !== r.flight) g.conflict = g.owner; g.owner = g.conflict ? g.conflict + " + " + r.flight : r.flight; }
+          fl(r.flight).gate = r.gate;
+        }
+        st.semGate = r.sem; break;
+      }
+      case "bus_res": if (r.bus > 0) st.buses[r.bus - 1] = r.flight; st.semBus = r.sem; break;
+      case "risk": { const f = fl(r.flight); f.risk = r.risk; break; }
+      case "class": { const f = fl(r.flight); f.cls = r.cls; if (r.overtaken > 0) st.overtakes.push(r); break; }
+      case "sensor": case "queue_alert": st.queue = r.queue; break;
+      case "pax": { const f = fl(r.flight); f.transfer = r.transfer; f.escort = r.escort; break; }
+      case "decision": {
+        const f = fl(r.flight);
+        Object.assign(f, { risk: r.risk, cls: r.cls, gate: r.gate, bus: r.bus, escort: r.escort, transfer: r.transfer, v: r.v });
+        const e = st.evByIdx.get(r.evt); if (e) e.dec.push(r);
+        break;
+      }
+      case "level": st.levels.push(r); break;
+    }
+  }
+  return st;
+}
+
+function renderNodes(chrono, lastT, live) {
+  const box = $("nodes"); box.textContent = "";
+  for (const n of "ABCD") {
+    const last = [...chrono].reverse().find((c) => c.n === n);
+    const d = el("div", "node"); d.style.setProperty("--nc", `var(--${n})`);
+    if (live && last && lastT - last.t < 1.5e9) d.classList.add("active");
+    d.append(el("div", "t", NODE[n].name), el("div", "tasks", NODE[n].tasks));
+    d.append(el("div", "last", last ? `${last.task} : ${last.txt}` : "-"));
+    box.append(d);
+  }
+}
+
+function renderFlights(st) {
+  const box = $("flights"); box.textContent = "";
+  const list = [...st.flights.values()].sort((a, b) => a.name.localeCompare(b.name));
+  if (!list.length) { box.append(el("div", "empty", "Aucun vol.")); return; }
+  for (const f of list) {
+    const c = el("div", "flight");
+    c.append(el("div", "name", f.name));
+    const rr = el("div", "riskrow"), bar = el("div", "bar"), fill = el("span");
+    const p = f.risk == null ? 0 : f.risk * 100;
+    fill.style.width = p + "%"; fill.style.background = f.cls == null ? "#c9cdd2" : CLSCOL[f.cls];
+    bar.append(fill);
+    for (const m of [50, 70]) { const mk = el("span", "mark"); mk.style.left = m + "%"; bar.append(mk); }
+    const lab = el("div", "cls", f.risk == null ? (f.v ? "-" : "aucun événement") : `${fmt(p)} % - ${CLS[f.cls ?? 0]}`);
+    if (f.cls != null) lab.style.color = CLSCOL[f.cls];
+    rr.append(bar, lab); c.append(rr);
+    const facts = el("div", "facts");
+    const parts = [];
+    parts.push(["porte", f.gate || (f.lostGate ? `aucune (${f.lostGate} perdue)` : "-")]);
+    parts.push(["bus", f.bus > 0 ? `B${f.bus} dédié` : "-"]);
+    parts.push(["accompagnement", f.escort ? "prioritaire" : "-"]);
+    if (f.transfer > 0) parts.push(["transfert", `${fmt(f.transfer)} min`]);
+    parts.push(["décision", f.v ? `v${f.v}` : "-"]);
+    parts.forEach(([k, v], i) => { if (i) facts.append(" | "); facts.append(k + " "); facts.append(el("b", null, v)); });
+    c.append(facts);
+    box.append(c);
+  }
+}
+
+function renderRes(st) {
+  const box = $("res"); box.textContent = "";
+  if (!st.init) { box.append(el("div", "empty", "-")); return; }
+  const sem = el("div", "sem");
+  const s1 = el("div"); s1.append("sémaphore des portes libres : ", el("b", "num", String(st.semGate)));
+  const s2 = el("div"); s2.append("sémaphore des bus : ", el("b", "num", String(st.semBus)));
+  const s3 = el("div"); s3.append("file de sécurité : ", el("b", "num", String(st.queue)));
+  sem.append(s1, s2, s3); box.append(sem);
+  const gates = el("div", "chips");
+  let conflict = false;
+  for (const g of st.gates.values()) {
+    const c = el("div", "chip " + (!g.up ? "down" : g.conflict ? "conflict" : g.owner ? "used" : "free"));
+    if (g.conflict) conflict = true;
+    c.append(el("div", "g", g.g), el("div", "s", !g.up ? "en panne" : g.owner ? g.owner : "libre"));
+    gates.append(c);
+  }
+  box.append(el("div", "muted", "Portes (GateManager : mutex à héritage de priorité + sémaphore)"), gates);
+  const buses = el("div", "chips");
+  st.buses.forEach((b, i) => { const c = el("div", "chip " + (b ? "used" : "free")); c.append(el("div", "g", `B${i + 1}`), el("div", "s", b || "libre")); buses.append(c); });
+  box.append(el("div", "muted", "Bus (sémaphore compteur)"), buses);
+  const v = el("div", "verdict " + (conflict ? "bad" : "ok"),
+    conflict ? "Double attribution : une porte est donnée à deux vols (exécution sans synchronisation)." :
+               "Aucune double attribution.");
+  box.append(v);
+  if (st.init.nosync) box.append(el("div", "hint", "Exécution lancée avec --nosync : mutex et sémaphore désactivés pour la démonstration."));
+}
+
+function renderChrono(chrono, st) {
+  const box = $("chrono");
+  const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+  box.textContent = "";
+  if (!chrono.length) { box.append(el("div", "empty", "-")); return; }
+  const evByTe = new Map(st.events.map((e) => [e.te, e]));
+  let curTe = null;
+  for (const c of chrono) {
+    if (!filter[c.n]) continue;
+    const te = c.te > 0 ? c.te : null;
+    if (te !== curTe) {
+      curTe = te;
+      const e = te != null ? evByTe.get(te) : null;
+      const h = el("div", "evh", e ? `${simStr(te, st.init)}  événement : ${e.desc}` : te != null ? simStr(te, st.init) : "activité périodique");
+      box.append(h);
+    }
+    const isDec = c.txt.startsWith(">>> DECISION");
+    const r = el("div", "row" + (isDec ? " dec" : ""));
+    r.append(el("div", "ms num", te != null ? `+${fmt((c.t - te) / 1e6, 3)} ms` : simStr(c.t, st.init)));
+    const nd = el("div", "nd", c.n); nd.style.background = `var(--${c.n})`;
+    r.append(nd, el("div", "tk", c.task), el("div", "tx", isDec ? c.txt.slice(4) : c.txt));
+    box.append(r);
+  }
+  if (nearBottom || !ended) box.scrollTop = box.scrollHeight;
+}
+
+function renderReact(st) {
+  const box = $("react"); box.textContent = "";
+  if (st.init && st.init.scenario === "surcharge") {
+    box.append(el("div", "empty", "Voir le tableau des paliers ci-dessus (réaction moyenne et maximale par palier)."));
+    return;
+  }
+  const evs = st.events.filter((e) => e.dec.length);
+  if (!evs.length) { box.append(el("div", "empty", st.events.length ? "En attente de décision." : "-")); return; }
+  const t = el("table");
+  t.innerHTML = "<tr><th>heure</th><th>événement</th><th class='r'>réaction</th><th></th><th class='r'>budget</th></tr>";
+  const maxB = Math.max(...evs.map((e) => Math.max(...e.dec.map((d) => d.budget))));
+  for (const e of evs) {
+    const last = e.dec.reduce((a, b) => (b.lat_ms > a.lat_ms ? b : a));
+    const tr = el("tr");
+    tr.append(el("td", "num", simStr(e.te, st.init)), el("td", null, e.desc), el("td", "r num", `${fmt(last.lat_ms, 1)} ms`));
+    const td = el("td"), m = el("span", "mini"), f = el("span");
+    f.style.width = Math.min(100, 100 * last.lat_ms / maxB) + "%";
+    f.style.background = last.lat_ms <= last.budget ? "var(--ok)" : "var(--bad)";
+    m.append(f); td.append(m);
+    tr.append(td, el("td", "r num", `${last.budget} ms`));
+    t.append(tr);
+  }
+  box.append(t);
+  box.append(el("div", "hint", "Budget = somme des deadlines des tâches traversées. La réaction à un retard ou à la file inclut l'attente du prochain réveil de T1 (100 ms) ou de T2 (500 ms)."));
+  if (st.overtakes.length) {
+    const o = st.overtakes[st.overtakes.length - 1];
+    box.append(el("div", "hint", `Priorité IA : dans la file de C, la demande de ${o.flight} (classe ${o.cls}) a été servie avant ${o.overtaken} demande(s) arrivée(s) plus tôt.`));
+  }
+}
+
+function renderTasks(data) {
+  const box = $("tasks"); box.textContent = "";
+  let rows = (data.tasks || []).filter((r) => +r.jobs > 0);
+  let level = null;
+  if (rows.length && rows[0].N !== undefined) {           /* surcharge : un tableau par palier, on montre le dernier */
+    level = Math.max(...rows.map((r) => +r.N));
+    rows = rows.filter((r) => +r.N === level);
+  }
+  if (!rows.length) { box.append(el("div", "empty", data.ended ? "Aucune tâche activée." : "Disponible à la fin du scénario.")); return; }
+  const t = el("table");
+  t.innerHTML = "<tr><th>tâche</th><th>nœud</th><th class='r'>priorité</th><th class='r'>D</th><th class='r'>jobs</th><th class='r'>R max</th><th>R max / D</th><th class='r'>manquées</th></tr>";
+  for (const r of rows) {
+    const pct = 100 * +r.R_max_ms / +r.D_ms;
+    const tr = el("tr");
+    tr.append(el("td", null, r.tache), el("td", null, r.noeud), el("td", "r num", r.priorite), el("td", "r num", `${r.D_ms} ms`),
+              el("td", "r num", r.jobs), el("td", "r num", `${fmt(+r.R_max_ms, 2)} ms`));
+    const td = el("td"), m = el("span", "mini"), f = el("span");
+    f.style.width = Math.min(100, pct) + "%"; f.style.background = +r.deadlines_manquees ? "var(--bad)" : "var(--ok)";
+    m.append(f); td.append(m, ` ${fmt(pct, 1)} %`);
+    tr.append(td, el("td", "r num", r.deadlines_manquees));
+    t.append(tr);
+  }
+  if (level !== null) box.append(el("div", "muted", `Palier le plus chargé : N = ${level} vols`));
+  box.append(t);
+  box.append(el("div", "hint", "Priorités SCHED_FIFO calculées par Deadline Monotonic : plus la deadline est courte, plus la priorité est haute."));
+}
+
+function renderLevels(st) {
+  const box = $("levels"); box.textContent = "";
+  if (!st.levels.length) { box.append(el("div", "empty", "Palier en cours…")); return; }
+  const t = el("table");
+  t.innerHTML = "<tr><th class='r'>N vols</th><th>attente dans la file de C (critiques / faibles)</th><th class='r'>réaction moyenne</th>" +
+                "<th class='r'>réaction max</th><th class='r'>jobs hors deadline</th><th class='r'>décisions hors budget</th><th>cohérence</th></tr>";
+  const maxW = Math.max(...st.levels.map((l) => Math.max(...l.wait)), 1);
+  for (const l of st.levels) {
+    const tr = el("tr");
+    tr.append(el("td", "r num", l.N));
+    const td = el("td");
+    for (const [v, col] of [[l.wait[0], "var(--c2)"], [l.wait[2], "var(--c0)"]]) {
+      const m = el("span", "mini"), f = el("span"); f.style.width = (100 * v / maxW) + "%"; f.style.background = col;
+      m.append(f); td.append(m, ` ${fmt(v)} ms  `);
+    }
+    tr.append(td, el("td", "r num", `${fmt((l.react[0] + l.react[1] + l.react[2]) / 3)} ms`), el("td", "r num", `${fmt(l.max_ms)} ms`),
+              el("td", "r num", l.jobs_miss), el("td", "r num", `${l.budget_miss} / ${l.decided}`),
+              el("td", "verdict " + (l.ok ? "ok" : "bad"), l.ok ? "OK" : "ECHEC"));
+    t.append(tr);
+  }
+  box.append(t);
+  box.append(el("div", "hint", "Rouge : demandes critiques ; gris : demandes faibles. L'IA garde les demandes critiques en tête de la file de C ; quand le nombre d'événements double, le temps de réaction double."));
+}
+
+function renderFilters() {
+  const box = $("filters"); box.textContent = "nœuds :";
+  for (const n of "ABCD") {
+    const l = el("label"); const c = el("input"); c.type = "checkbox"; c.checked = filter[n];
+    c.onchange = () => { filter[n] = c.checked; lastSig = ""; };
+    l.append(c, " " + n); box.append(l);
+  }
+}
+
+async function refreshRuns() {
+  try {
+    const runs = await (await fetch("/api/runs")).json();
+    const sel = $("run"), prev = sel.value;
+    sel.textContent = "";
+    for (const r of runs) { const o = el("option", null, r.tag); o.value = r.tag; sel.append(o); }
+    if ($("follow").checked && runs.length) sel.value = runs[0].tag;
+    else if (prev && runs.some((r) => r.tag === prev)) sel.value = prev;
+    if (sel.value !== current) { current = sel.value; lastSig = ""; }
+  } catch (e) { /* serveur arrete */ }
+}
+
+async function refreshState() {
+  if (!current) return;
+  const tag = current;
+  try {
+    const data = await (await fetch("/api/state?tag=" + encodeURIComponent(tag))).json();
+    if (tag !== current) return;            /* reponse d'une execution qui n'est plus selectionnee : ignoree */
+    const sig = `${tag}|${data.ui.length}|${data.chrono.length}|${data.ended}`;
+    if (sig === lastSig) return;
+    lastSig = sig;
+    ended = data.ended;
+    const st = build(data.ui);
+    const load = st.init && st.init.scenario === "surcharge";
+    $("status").textContent = data.ended ? "terminé" : "en cours";
+    $("status").className = "pill " + (data.ended ? "done" : "live");
+    const lastEv = st.events[st.events.length - 1];
+    $("clock").textContent = lastEv ? simStr(lastEv.te, st.init) : simStr(st.lastT, st.init);
+    $("secFlights").hidden = load; $("secRes").hidden = load; $("secLevels").hidden = !load;
+    renderNodes(data.chrono, st.lastT, !data.ended);
+    if (load) renderLevels(st); else { renderFlights(st); renderRes(st); }
+    renderChrono(data.chrono, st);
+    renderReact(st);
+    renderTasks(data);
+  } catch (e) { /* fichier en cours d'ecriture : nouvel essai au prochain tour */ }
+}
+
+$("run").onchange = () => { $("follow").checked = false; current = $("run").value; lastSig = ""; };
+renderFilters();
+refreshRuns().then(refreshState);
+setInterval(refreshRuns, 1500);
+setInterval(refreshState, 400);
+</script>
+</body>
+</html>

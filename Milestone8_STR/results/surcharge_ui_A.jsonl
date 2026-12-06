@@ -1,0 +1,8 @@
+{"t":17229032917944,"te":0,"n":"A","task":"GEN","k":"init","scenario":"surcharge","t0":17229332827852,"speed":1000,"nbus":10,"sem":30,"nosync":0,"gates":[]}
+{"t":17230382606287,"te":0,"n":"A","task":"GEN","k":"level","N":10,"events":11,"wait":[1.508,5.701,5.832],"react":[12.492,15.621,14.915],"max_ms":18.562,"jobs_miss":0,"budget_miss":0,"decided":10,"gates":[1,1],"bus":[3,3],"ok":1}
+{"t":17231382042915,"te":0,"n":"A","task":"GEN","k":"level","N":20,"events":22,"wait":[3.220,12.565,13.857],"react":[16.536,24.508,25.567],"max_ms":31.178,"jobs_miss":0,"budget_miss":0,"decided":20,"gates":[2,2],"bus":[7,7],"ok":1}
+{"t":17232381639391,"te":0,"n":"A","task":"GEN","k":"level","N":40,"events":44,"wait":[5.152,24.468,41.068],"react":[25.166,41.389,52.169],"max_ms":59.821,"jobs_miss":0,"budget_miss":0,"decided":40,"gates":[4,4],"bus":[8,12],"ok":1}
+{"t":17233381953098,"te":0,"n":"A","task":"GEN","k":"level","N":80,"events":88,"wait":[12.203,55.375,85.859],"react":[45.453,103.414,100.318],"max_ms":118.360,"jobs_miss":0,"budget_miss":0,"decided":80,"gates":[8,8],"bus":[7,25],"ok":1}
+{"t":17234422194141,"te":0,"n":"A","task":"GEN","k":"level","N":160,"events":176,"wait":[24.687,133.191,128.421],"react":[161.894,227.314,155.735],"max_ms":232.835,"jobs_miss":178,"budget_miss":0,"decided":160,"gates":[16,16],"bus":[6,51],"ok":1}
+{"t":17235624047778,"te":0,"n":"A","task":"GEN","k":"level","N":320,"events":336,"wait":[124.394,194.092,185.129],"react":[354.414,402.362,228.421],"max_ms":428.045,"jobs_miss":502,"budget_miss":11,"decided":320,"gates":[16,16],"bus":[7,106],"ok":1}
+{"t":17235624237651,"te":0,"n":"A","task":"GEN","k":"end","stats_ok":1}

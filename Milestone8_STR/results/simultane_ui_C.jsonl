@@ -1,0 +1,7 @@
+{"t":17172960297006,"te":17172956304420,"n":"C","task":"T4","k":"class","flight":"TU701","cls":0,"risk":0.0764,"wait_ms":1.840,"overtaken":0}
+{"t":17172961305940,"te":17172956312191,"n":"C","task":"T4","k":"class","flight":"TU702","cls":0,"risk":0.0035,"wait_ms":2.280,"overtaken":0}
+{"t":17173008086271,"te":17172956270019,"n":"C","task":"T4","k":"class","flight":"TU701","cls":2,"risk":0.9415,"wait_ms":0.024,"overtaken":0}
+{"t":17173009190486,"te":17172956299239,"n":"C","task":"T4","k":"class","flight":"TU703","cls":1,"risk":0.6543,"wait_ms":0.990,"overtaken":0}
+{"t":17173209404810,"te":17172956316796,"n":"C","task":"T4","k":"class","flight":"TU701","cls":2,"risk":0.9985,"wait_ms":0.067,"overtaken":0}
+{"t":17173210479062,"te":17172956316796,"n":"C","task":"T4","k":"class","flight":"TU703","cls":2,"risk":0.9871,"wait_ms":1.102,"overtaken":1}
+{"t":17173211783578,"te":17172956316796,"n":"C","task":"T4","k":"class","flight":"TU702","cls":0,"risk":0.1237,"wait_ms":2.432,"overtaken":0}

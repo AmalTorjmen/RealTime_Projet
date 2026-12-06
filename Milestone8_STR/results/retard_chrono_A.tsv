@@ -1,0 +1,5 @@
+t_mono_ns	t_event_ns	noeud	tache	texte
+396098514484	396098504346	A	GEN	EVENEMENT #0 : retard TU701 +20 min
+396149191459	396098504346	A	T1	retard de TU701 detecte : +20 min (arrivee 10:40) -> FLIGHT_EVENT vers B
+396152741933	396098504346	A	T4a	bus B1 reserve pour TU701 (semaphore des bus 5 -> 4)
+396153233830	396098504346	A	T4b	>>> DECISION v1 TU701 : porte G12, bus B1 dedie, accompagnement prioritaire | risque 87.6 % (CRITIQUE) | budget 600 ms

@@ -1,0 +1,5 @@
+t_mono_ns	t_event_ns	noeud	tache	texte
+398503908789	398502245127	C	T4	GATE_ALERT TU701 : porte G12 perdue -> recherche d'une nouvelle porte (attente file 0.012 ms)
+398503921504	398502245127	C	T4	TU701 : GATE_REQ -> A (reservation d'une porte)
+398504982075	398502245127	C	T4	RISK TU701 7.6 % -> classe 0 faible (attente file 0.831 ms)
+398506364058	398502245127	C	T4	DECISION v1 TU701 : porte G15, sans bus, sans accompagnement -> A

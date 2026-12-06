@@ -1,0 +1,25 @@
+t_mono_ns	t_event_ns	noeud	tache	texte
+17203186351967	17203184517731	C	T4	GATE_ALERT TU701 : porte G12 perdue -> recherche d'une nouvelle porte (attente file 0.042 ms)
+17203186371937	17203184517731	C	T4	TU701 : GATE_REQ -> A (reservation d'une porte)
+17203187451540	17203184529345	C	T4	GATE_ALERT TU702 : porte G20 perdue -> recherche d'une nouvelle porte (attente file 0.475 ms)
+17203187457526	17203184529345	C	T4	TU702 : GATE_REQ -> A (reservation d'une porte)
+17203188489300	17203184517731	C	T4	RISK TU701 7.6 % -> classe 0 faible (attente file 1.823 ms)
+17203189501265	17203184529345	C	T4	RISK TU702 0.3 % -> classe 0 faible (attente file 2.257 ms)
+17203189711955	17203184517731	C	T4	DECISION v1 TU701 : porte G15, sans bus, sans accompagnement -> A
+17203189946784	17203184529345	C	T4	DECISION v1 TU702 : porte G15, sans bus, sans accompagnement -> A
+17203236503539	17203184476395	C	T4	RISK TU701 94.1 % -> classe 2 CRITIQUE (attente file 0.040 ms)
+17203236522298	17203184476395	C	T4	TU701 : BUS_REQ -> A (bus dedie)
+17203236569551	17203184476395	C	T4	TU701 : PAX_REQ -> D (groupe de 35 passagers, accompagnement prioritaire)
+17203237619510	17203184510182	C	T4	RISK TU703 65.4 % -> classe 1 a surveiller (attente file 1.035 ms)
+17203237628443	17203184510182	C	T4	TU703 : PAX_REQ -> D (groupe de 35 passagers, suivi standard)
+17203238625459	17203184510182	C	T4	DECISION v1 TU703 : porte G22, sans bus, sans accompagnement -> A
+17203238945939	17203184476395	C	T4	DECISION v2 TU701 : porte G15, bus dedie, accompagnement prioritaire -> A
+17203437643104	17203184536346	C	T4	RISK TU701 99.8 % -> classe 2 CRITIQUE (attente file 0.026 ms)
+17203437662489	17203184536346	C	T4	TU701 : PAX_REQ -> D (groupe de 35 passagers, accompagnement prioritaire)
+17203438721606	17203184536346	C	T4	RISK TU703 98.7 % -> classe 2 CRITIQUE (attente file 1.087 ms, servie avant 1 demande(s) plus ancienne(s)) : classe modifiee
+17203438732557	17203184536346	C	T4	TU703 : BUS_REQ -> A (bus dedie)
+17203438758130	17203184536346	C	T4	TU703 : PAX_REQ -> D (groupe de 35 passagers, accompagnement prioritaire)
+17203438975847	17203184536346	C	T4	DECISION v3 TU701 : porte G15, bus dedie, accompagnement prioritaire -> A
+17203440018804	17203184536346	C	T4	RISK TU702 12.4 % -> classe 0 faible (attente file 2.389 ms)
+17203440042322	17203184536346	C	T4	DECISION v2 TU702 : porte G15, sans bus, sans accompagnement -> A
+17203441132631	17203184536346	C	T4	DECISION v2 TU703 : porte G22, bus dedie, accompagnement prioritaire -> A

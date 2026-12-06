@@ -1,0 +1,12 @@
+Chronologie consolidee des 4 noeuds (scenario porte), triee par horodatage.
+Colonnes : heure simulee de l'evenement d'origine, temps reel ecoule depuis cet evenement, noeud, tache, action.
+
+10:05:00 +    0.014 ms  A GEN     EVENEMENT #0 : porte G12 indisponible
+10:05:00 +    0.571 ms  A T_gate  porte G12 indisponible : TU701 perd sa porte -> GATE_ALERT vers C + mise a jour IA vers B
+10:05:00 +    0.863 ms  B T3      TU701 : risque 7.6 % (retard 0 min, file 60, porte changee oui) inference 14.47 us -> RISK vers C
+10:05:00 +    1.664 ms  C T4      GATE_ALERT TU701 : porte G12 perdue -> recherche d'une nouvelle porte (attente file 0.012 ms)
+10:05:00 +    1.676 ms  C T4      TU701 : GATE_REQ -> A (reservation d'une porte)
+10:05:00 +    2.737 ms  C T4      RISK TU701 7.6 % -> classe 0 faible (attente file 0.831 ms)
+10:05:00 +    3.848 ms  A T4a     GateManager : G15 pour TU701 (classe 1, semaphore 2 -> 1, attente 1.557 ms)
+10:05:00 +    4.119 ms  C T4      DECISION v1 TU701 : porte G15, sans bus, sans accompagnement -> A
+10:05:00 +    4.262 ms  A T4b     >>> DECISION v1 TU701 : porte G15, sans bus, sans accompagnement | risque 7.6 % (faible) | budget 350 ms

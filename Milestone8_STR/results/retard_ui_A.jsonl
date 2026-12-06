@@ -1,0 +1,5 @@
+{"t":395798119463,"te":0,"n":"A","task":"GEN","k":"init","scenario":"retard","t0":396098080239,"speed":1000,"nbus":5,"sem":2,"nosync":0,"gates":[{"g":"G12","owner":"TU701"},{"g":"G15","owner":""},{"g":"G18","owner":""},{"g":"G20","owner":"TU702"},{"g":"G22","owner":"TU703"}]}
+{"t":396098530557,"te":396098504346,"n":"A","task":"GEN","k":"event","evt":0,"kind":1,"desc":"retard TU701 +20 min"}
+{"t":396152756183,"te":396098504346,"n":"A","task":"T4a","k":"bus_res","bus":1,"flight":"TU701","sem":4}
+{"t":396153251961,"te":396098504346,"n":"A","task":"T4b","k":"decision","flight":"TU701","v":1,"gate":"G12","bus":1,"escort":1,"risk":0.8763,"cls":2,"transfer":8.62,"lat_ms":54.593,"budget":600,"evt":0}
+{"t":398051586593,"te":0,"n":"A","task":"GEN","k":"end","stats_ok":1}
